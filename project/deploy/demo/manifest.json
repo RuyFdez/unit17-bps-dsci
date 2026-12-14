@@ -1,0 +1,7 @@
+{
+  "date": "2024-09-26",
+  "mode": "replay",
+  "weather_source": "Open-Meteo historical archive",
+  "notebook_test_rows": 9072,
+  "verified_notebook_mae": 0.7499764694961127
+}
