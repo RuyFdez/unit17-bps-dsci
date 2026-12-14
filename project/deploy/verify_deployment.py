@@ -13,9 +13,11 @@ from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
+from fastapi.testclient import TestClient
 from streamlit.testing.v1 import AppTest
 
 import serving
+from api import app as inference_app
 
 
 class DeploymentTest(unittest.TestCase):
@@ -58,6 +60,34 @@ class DeploymentTest(unittest.TestCase):
             self.assertFalse(app.exception)
             self.assertEqual(len(app.dataframe[0].value), 1)
             self.compare_app_table(app.dataframe[0].value, self.expected)
+
+    def test_api_matches_notebook_and_reports_authentication_and_validation(self):
+        client = TestClient(inference_app)
+        key = "unit-test-only"
+        headers = {"X-API-Key": key}
+        slots = self.expected[self.keys].to_dict("records")
+        with patch.dict(os.environ, {"MADRID_MODE": "replay", "MADRID_API_KEY": key}):
+            result = client.post("/predict", headers=headers, json={"slots": slots})
+            self.assertEqual(result.status_code, 200, result.text)
+            self.assertEqual(result.json()["mode"], "replay")
+            self.assert_predictions(pd.DataFrame(result.json()["forecasts"]), self.expected)
+            self.assertEqual(client.post("/predict", json={"slots": slots}).status_code, 401)
+            self.assertEqual(client.post("/predict", headers={"X-API-Key": "wrong"}, json={"slots": slots}).status_code, 401)
+            example = slots[0]
+            invalid = [
+                ([{**example, "distrito": "DISTRITO INVENTADO"}], "Distrito desconocido"),
+                ([{**example, "shift": "24-30"}], "Turno desconocido"),
+                ([{**example, "date": "26/09/2024"}], "AAAA-MM-DD"),
+                ([{**example, "date": "2024-09-27"}], "fecha solicitada"),
+                ([example, example], "duplicados"),
+            ]
+            for bad, message in invalid:
+                result = client.post("/predict", headers=headers, json={"slots": bad})
+                self.assertEqual(result.status_code, 422, result.text)
+                self.assertIn(message, result.json()["detail"])
+            self.assertEqual(client.post("/predict", headers=headers, json={"slots": slots + [example]}).status_code, 422)
+        with patch.dict(os.environ, {"MADRID_API_KEY": ""}):
+            self.assertEqual(client.post("/predict", headers=headers, json={"slots": slots}).status_code, 503)
 
     def compare_app_table(self, actual, expected):
         shifts = {"Mañana": serving.SHIFTS[0], "Tarde": serving.SHIFTS[1], "Noche histórica": serving.SHIFTS[2]}
