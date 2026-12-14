@@ -1,0 +1,23 @@
+test_0525_capture_0530_publication_and_idempotent_retry (__main__.DeploymentTest.test_0525_capture_0530_publication_and_idempotent_retry) ... ok
+test_batch_csv_and_full_day_equal_notebook (__main__.DeploymentTest.test_batch_csv_and_full_day_equal_notebook) ... ok
+test_five_invalid_requests_are_refused (__main__.DeploymentTest.test_five_invalid_requests_are_refused) ... ok
+test_missing_history_and_weather_are_refused (__main__.DeploymentTest.test_missing_history_and_weather_are_refused) ... ok
+test_streamlit_table_equal_notebook_and_filters (__main__.DeploymentTest.test_streamlit_table_equal_notebook_and_filters) ... 2026-12-14 15:59:59.995 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 9.715s
+
+OK
+
+Parity: 63 predictions, max |route - notebook| = 0, all alerts identical.
+
+Parity: 63 predictions, max |route - notebook| = 0, all alerts identical.
+
+Parity: 63 predictions, max |route - notebook| = 6.66e-16, all alerts identical.
+
+Parity: 15 predictions, max |route - notebook| = 4.44e-16, all alerts identical.
+
+Parity: 63 predictions, max |route - notebook| = 6.66e-16, all alerts identical.
+
+Parity: 1 predictions, max |route - notebook| = 0, all alerts identical.
